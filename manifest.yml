@@ -31,6 +31,22 @@ plugin:
 
 base_url_prefix: "webfrontend"
 
+extensions:
+  proxy:
+    exec:
+      service: "node"
+      commands:
+        - prog: "node"
+          stdin:
+            type: "body"
+          stdout:
+            type: "body"
+          args:
+            - type: "value"
+              value: "%_exec.pluginDir%/server/extension/proxy.js"
+            - type: "value"
+              value: "%info.json%"
+
 custom_types:
   tnadiscovery:
     mapping:

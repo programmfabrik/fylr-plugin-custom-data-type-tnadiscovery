@@ -43,7 +43,13 @@ class CustomDataTypeTNADiscovery extends CustomDataTypeWithCommonsAsPlugin
       desiredLanguage = false
 
     desiredLanguage
-    
+
+
+  #######################################################################
+  # route a Discovery API request through the plugin's proxy endpoint (the API sends no CORS headers)
+  __proxyURL: (url) ->
+    ez5.getAbsoluteURL('api/v1/plugin/extension/custom-data-type-tnadiscovery/proxy?url=' + encodeURIComponent(url) + '&access_token=' + ez5.session.token)
+
    
   #######################################################################
   # get more info about record
@@ -57,7 +63,7 @@ class CustomDataTypeTNADiscovery extends CustomDataTypeWithCommonsAsPlugin
 
     # start new request to tnadiscovery-API
     # http://C3218935
-    extendedInfo_xhr.xhr = new (CUI.XHR)(url: 'https://jsontojsonp.gbv.de/?url=http%3A%2F%2Fdiscovery.nationalarchives.gov.uk%2FAPI%2Frecords%2Fv1%2Fdetails%2F' + uri)
+    extendedInfo_xhr.xhr = new (CUI.XHR)(url: @__proxyURL('https://discovery.nationalarchives.gov.uk/API/records/v1/details/' + uri))
     extendedInfo_xhr.xhr.start()
     .done((data, status, statusText) ->
       htmlContent = ''
@@ -99,7 +105,6 @@ class CustomDataTypeTNADiscovery extends CustomDataTypeWithCommonsAsPlugin
           tnadiscovery_countSuggestions = cdata_form.getFieldsByName("countOfSuggestions")[0].getValue()
 
         tnadiscovery_searchstring = '"' + encodeURIComponent(tnadiscovery_searchstring) + '"'
-        tnadiscovery_searchstring = encodeURIComponent(tnadiscovery_searchstring)
 
         if tnadiscovery_searchstring.length < 2
             return
@@ -110,8 +115,8 @@ class CustomDataTypeTNADiscovery extends CustomDataTypeWithCommonsAsPlugin
             searchsuggest_xhr.xhr.abort()
 
         # start new request
-        url = 'https://jsontojsonp.gbv.de/?url=http%3A%2F%2Fdiscovery.nationalarchives.gov.uk%2FAPI%2Fsearch%2Fv1%2Frecords%3Fsps.searchQuery%3D' + tnadiscovery_searchstring + '%26sps.sortByOption%3DRELEVANCE%26sps.resultsPageSize%3D' + tnadiscovery_countSuggestions
-        searchsuggest_xhr.xhr = new (CUI.XHR)(url: url)
+        url = 'https://discovery.nationalarchives.gov.uk/API/search/v1/records?sps.searchQuery=' + tnadiscovery_searchstring + '&sps.sortByOption=RELEVANCE&sps.resultsPageSize=' + tnadiscovery_countSuggestions
+        searchsuggest_xhr.xhr = new (CUI.XHR)(url: that.__proxyURL(url))
         searchsuggest_xhr.xhr.start().done((data, status, statusText) ->
 
             extendedInfo_xhr = { "xhr" : undefined }
